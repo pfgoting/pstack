@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rebase the current branch onto backnotprop/pstack, push it to the pfgoting
-# fork, then refresh the pstack skills installed under ~/.agents/skills.
+# fork, then refresh the pstack skills installed under ~/.agents/skills and
+# install the skills and agents added since the last sync.
 # Run from anywhere. If the rebase conflicts, resolve it, run
 # `git rebase --continue`, and run this script again.
 set -euo pipefail
@@ -9,7 +10,6 @@ UPSTREAM=upstream
 FORK=pfgoting
 FORK_SLUG=pfgoting/pstack
 LOCK="$HOME/.agents/.skill-lock.json"
-INSTALLED="$HOME/.agents/skills"
 
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
@@ -57,14 +57,7 @@ EOF
 # shellcheck disable=SC2086
 npx --yes skills update -g -y $installed
 
-# Skills added upstream since the last install are not in the lockfile, so add them by name.
-for dir in skills/*/; do
-  name=$(basename "$dir")
-  if [ ! -e "$INSTALLED/$name" ]; then
-    echo "Installing new skill: $name"
-    npx --yes skills add "$FORK_SLUG" --skill "$name" -g -y || true
-    [ -e "$INSTALLED/$name" ] || echo "Install of $name failed." >&2
-  fi
-done
+# Skills and agents added upstream since the last install are not in the lockfile.
+scripts/install.sh
 
 echo "Done."

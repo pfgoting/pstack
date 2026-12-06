@@ -47,6 +47,8 @@ agy plugin install https://github.com/backnotprop/pstack
 
 The [Antigravity adapter](./docs/harness/antigravity.md) maps pstack's Cursor names to Antigravity's tools, models and paths.
 
+From a clone of this fork, `scripts/install.sh` installs every skill plus the Claude Code agents in `agents/`, which the CLI skips.
+
 ## Skills
 
 Cursor's original README is [further down this page](#pstack).
